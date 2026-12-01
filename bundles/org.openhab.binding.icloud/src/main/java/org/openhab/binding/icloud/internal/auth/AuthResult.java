@@ -10,27 +10,27 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package org.openhab.binding.icloud.internal;
+package org.openhab.binding.icloud.internal.auth;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
-import org.eclipse.jdt.annotation.Nullable;
 
 /**
- * This exception is thrown when a retry finally fails.
+ * Result of a sign-in that did not fail.
  *
  * @author Simon Spielmann - Initial contribution
  */
 @NonNullByDefault
-public class RetryException extends RuntimeException {
+public sealed interface AuthResult {
 
-    private static final long serialVersionUID = 1L;
+    /** The session is signed in and trusted. */
+    record Authenticated() implements AuthResult {
+    }
 
     /**
-     * The constructor.
+     * Apple asked for a 2-FA code and a challenge is open.
      *
-     * @param originalException Exception which was thrown for the last unsuccessful retry.
+     * @param pending where the code was delivered
      */
-    public RetryException(@Nullable Throwable originalException) {
-        super("Retry finally failed.", originalException);
+    record CodeRequired(PendingInfo pending) implements AuthResult {
     }
 }
